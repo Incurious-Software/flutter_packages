@@ -520,7 +520,14 @@ data class CreationOptions(
     val formatHint: PlatformVideoFormat? = null,
     val httpHeaders: Map<String, String>,
     val userAgent: String? = null,
-    val backBufferDurationMs: Long? = null
+    val backBufferDurationMs: Long? = null,
+
+    /**
+     * Optional trusted X.509 certificates (PEM or DER encoded) used to
+     * validate HTTPS connections. Android only; when null, the platform's
+     * default certificate validation applies.
+     */
+    val certificates: List<ByteArray>? = null
 ) {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): CreationOptions {
@@ -529,7 +536,8 @@ data class CreationOptions(
       val httpHeaders = pigeonVar_list[2] as Map<String, String>
       val userAgent = pigeonVar_list[3] as String?
       val backBufferDurationMs = pigeonVar_list[4] as Long?
-      return CreationOptions(uri, formatHint, httpHeaders, userAgent, backBufferDurationMs)
+      val certificates = pigeonVar_list[5] as List<ByteArray>?
+      return CreationOptions(uri, formatHint, httpHeaders, userAgent, backBufferDurationMs, certificates)
     }
   }
 
@@ -540,6 +548,7 @@ data class CreationOptions(
         httpHeaders,
         userAgent,
         backBufferDurationMs,
+        certificates,
     )
   }
 
@@ -555,7 +564,8 @@ data class CreationOptions(
         MessagesPigeonUtils.deepEquals(this.formatHint, other.formatHint) &&
         MessagesPigeonUtils.deepEquals(this.httpHeaders, other.httpHeaders) &&
         MessagesPigeonUtils.deepEquals(this.userAgent, other.userAgent) &&
-        MessagesPigeonUtils.deepEquals(this.backBufferDurationMs, other.backBufferDurationMs)
+        MessagesPigeonUtils.deepEquals(this.backBufferDurationMs, other.backBufferDurationMs) &&
+        MessagesPigeonUtils.deepEquals(this.certificates, other.certificates)
   }
 
   override fun hashCode(): Int {
@@ -565,11 +575,12 @@ data class CreationOptions(
     result = 31 * result + MessagesPigeonUtils.deepHash(this.httpHeaders)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.userAgent)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.backBufferDurationMs)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.certificates)
     return result
   }
 
   override fun toString(): String {
-    return "CreationOptions(uri=$uri, formatHint=$formatHint, httpHeaders=$httpHeaders, userAgent=$userAgent, backBufferDurationMs=$backBufferDurationMs)"
+    return "CreationOptions(uri=$uri, formatHint=$formatHint, httpHeaders=$httpHeaders, userAgent=$userAgent, backBufferDurationMs=$backBufferDurationMs, certificates=$certificates)"
   }
 }
 

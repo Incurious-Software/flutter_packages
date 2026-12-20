@@ -222,6 +222,7 @@ class DataSource {
     this.asset,
     this.package,
     this.httpHeaders = const <String, String>{},
+    this.certificates,
   });
 
   /// The way in which the video was originally loaded.
@@ -244,6 +245,17 @@ class DataSource {
   /// Only for [DataSourceType.network] videos.
   /// Always empty for other video types.
   Map<String, String> httpHeaders;
+
+  /// Optional set of trusted X.509 certificates (PEM or DER encoded) used to
+  /// validate HTTPS connections.
+  ///
+  /// When non-null, Android implementations validate the connection against
+  /// only these certificates instead of the system trust store. When null,
+  /// the platform's default certificate validation applies unchanged.
+  ///
+  /// Only set for [DataSourceType.network] videos; always null for other
+  /// video types.
+  final List<Uint8List>? certificates;
 
   /// The name of the asset. Only set for [DataSourceType.asset] videos.
   final String? asset;

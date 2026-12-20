@@ -69,7 +69,8 @@ public final class VideoAssetTest {
             "https://flutter.dev/video.mp4",
             VideoAsset.StreamingFormat.UNKNOWN,
             new HashMap<>(),
-            userAgent);
+            userAgent,
+            null);
 
     DefaultHttpDataSource.Factory mockFactory = mockHttpFactory();
 
@@ -92,6 +93,7 @@ public final class VideoAssetTest {
             "https://flutter.dev/video.mp4",
             VideoAsset.StreamingFormat.UNKNOWN,
             new HashMap<>(),
+            null,
             null);
 
     MediaSource source =
@@ -110,7 +112,7 @@ public final class VideoAssetTest {
 
     VideoAsset asset =
         VideoAsset.Companion.fromRemoteUrl(
-            "https://flutter.dev/video.mp4", VideoAsset.StreamingFormat.UNKNOWN, headers, null);
+            "https://flutter.dev/video.mp4", VideoAsset.StreamingFormat.UNKNOWN, headers, null, null);
 
     DefaultHttpDataSource.Factory mockFactory = mockHttpFactory();
 

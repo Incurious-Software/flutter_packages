@@ -1,5 +1,8 @@
 ## NEXT
 
+* Adds an optional `certificates` field to `DataSource`: when set for network
+  videos, Android implementations validate HTTPS connections against only the
+  given X.509 certificates instead of the system trust store.
 * Updates minimum supported SDK version to Flutter 3.44/Dart 3.12.
 
 ## 6.9.0

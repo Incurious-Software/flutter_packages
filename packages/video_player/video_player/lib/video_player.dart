@@ -539,6 +539,10 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   /// Only set for [asset] videos. The package that the asset was loaded from.
   final String? package;
 
+  /// Optionally set for network connections, provides a list of ssl
+  /// certificates for validation
+  List<Uint8List>? _certificates;
+
   /// The requested display mode for the video.
   ///
   /// Platforms that do not support the request view type will ignore this.
@@ -587,6 +591,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
           uri: dataSource,
           formatHint: formatHint,
           httpHeaders: httpHeaders,
+          certificates: _certificates,
         );
       case platform_interface.DataSourceType.file:
         dataSourceDescription = platform_interface.DataSource(
@@ -750,6 +755,29 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
       preventsDisplaySleepDuringVideoPlayback: preventsDisplaySleepDuringVideoPlayback,
     );
     await _applyPreventsDisplaySleepDuringVideoPlayback();
+  }
+
+  /// Add a certificate to the set of trusted X509 certificates used by the
+  /// video player controller to validate https content.
+  ///
+  /// Each call pins a single certificate: bytes after the first valid
+  /// certificate in [certBytes] are ignored, so a bundle of several
+  /// certificates passed in one call pins only the first — pass each
+  /// certificate in its own call.
+  ///
+  /// This function call only works if it's called before the video player is
+  /// initialized; later calls are ignored.  This is supported on Android only
+  /// currently.
+  void setTrustedCertificateBytes(List<int> certBytes) {
+    // Documented no-op: a call after initialize() is ignored rather than
+    // throwing, and cannot affect the player the platform already created.
+    if (value.isInitialized) {
+      return;
+    }
+    final Uint8List bytes = certBytes is Uint8List ? certBytes : Uint8List.fromList(certBytes);
+
+    _certificates ??= List.empty(growable: true);
+    _certificates?.add(bytes);
   }
 
   /// Pauses the video.

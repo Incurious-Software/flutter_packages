@@ -6,6 +6,7 @@ package io.flutter.plugins.videoplayer
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.source.MediaSource
+import okhttp3.OkHttpClient
 
 /** A video to be played by [VideoPlayer]. */
 internal abstract class VideoAsset
@@ -58,16 +59,19 @@ protected constructor(@JvmField protected val assetUrl: String?) {
      * @param remoteUrl remote asset, i.e. typically beginning with `https://` or similar.
      * @param streamingFormat which streaming format, provided as a hint if able.
      * @param httpHeaders HTTP headers to set for a request.
+     * @param httpClient optional OkHttp client trusting only pinned
+     * certificates (see [scopedHttpClient]), or null for the default path.
      * @return the asset.
      */
     fun fromRemoteUrl(
         remoteUrl: String?,
         streamingFormat: StreamingFormat,
         httpHeaders: Map<String, String>,
-        userAgent: String?
+        userAgent: String?,
+        httpClient: OkHttpClient? = null,
     ): VideoAsset {
       return HttpVideoAsset(
-          remoteUrl, streamingFormat, HashMap<String, String>(httpHeaders), userAgent)
+          remoteUrl, streamingFormat, HashMap<String, String>(httpHeaders), userAgent, httpClient)
     }
 
     /**
