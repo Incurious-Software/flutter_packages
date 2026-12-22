@@ -1,5 +1,9 @@
 ## NEXT
 
+* Adds `VideoPlayerController.setTrustedCertificateBytes`, which lets network
+  videos on Android validate HTTPS connections against a user-provided set of
+  X.509 certificates (PEM or DER encoded). Behavior is unchanged when no
+  certificates are set.
 * Updates README to reflect currently supported OS versions for the latest
   versions of the endorsed iOS and macOS platform implementations.
   * Applications built with older versions of Flutter will continue to

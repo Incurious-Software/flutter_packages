@@ -12,14 +12,17 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
+import okhttp3.OkHttpClient
 
 internal class HttpVideoAsset(
     assetUrl: String?,
     private val streamingFormat: StreamingFormat,
     private val httpHeaders: Map<String, String>,
-    private val userAgent: String?
+    private val userAgent: String?,
+    private val httpClient: OkHttpClient? = null,
 ) : VideoAsset(assetUrl) {
   override val mediaItem: MediaItem
     get() {
@@ -38,7 +41,18 @@ internal class HttpVideoAsset(
     }
 
   override fun getMediaSourceFactory(context: Context): MediaSource.Factory {
-    return getMediaSourceFactory(context, DefaultHttpDataSource.Factory())
+    return getMediaSourceFactory(context, createInitialDataSourceFactory())
+  }
+
+  /**
+   * Returns the initial HTTP data source factory for this asset: the pinned
+   * OkHttp data source when [httpClient] is set, otherwise the platform
+   * default. Exposed for testing.
+   */
+  @VisibleForTesting
+  fun createInitialDataSourceFactory(): DataSource.Factory {
+    return if (httpClient != null) OkHttpDataSource.Factory(httpClient)
+    else DefaultHttpDataSource.Factory()
   }
 
   /**
@@ -53,9 +67,14 @@ internal class HttpVideoAsset(
   @VisibleForTesting
   fun getMediaSourceFactory(
       context: Context,
-      initialFactory: DefaultHttpDataSource.Factory
+      initialFactory: DataSource.Factory
   ): MediaSource.Factory {
-    unstableUpdateDataSourceFactory(initialFactory, httpHeaders, userAgent)
+    if (initialFactory is DefaultHttpDataSource.Factory) {
+      unstableUpdateDataSourceFactory(initialFactory, httpHeaders, userAgent)
+    }
+    // On the OkHttp path, headers, user agent and timeouts are carried by the
+    // pinned OkHttpClient itself (see scopedHttpClient in SSLBuilder.kt), and
+    // cross-protocol redirects are followed by default.
     val dataSourceFactory: DataSource.Factory = DefaultDataSource.Factory(context, initialFactory)
     return DefaultMediaSourceFactory(context).setDataSourceFactory(dataSourceFactory)
   }

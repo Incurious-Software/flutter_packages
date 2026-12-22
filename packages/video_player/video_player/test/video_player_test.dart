@@ -25,6 +25,9 @@ class FakeController extends ValueNotifier<VideoPlayerValue> implements VideoPla
   FakeController.value(super.value);
 
   @override
+  void setTrustedCertificateBytes(List<int> certBytes) {}
+
+  @override
   Future<void> dispose() async {
     super.dispose();
   }

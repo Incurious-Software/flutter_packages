@@ -1,3 +1,12 @@
+## NEXT
+
+* Adds trusted-certificate support for Android HTTPS connections: when
+  `CreationOptions.certificates` is provided, HTTP(S) loads go through an
+  OkHttp data source that trusts only those certificates (no system roots).
+  Without certificates, the default `DefaultHttpDataSource` path is unchanged.
+  Certificate bytes that cannot be parsed fail initialization rather than
+  falling back to system trust.
+
 ## 2.13.0
 
 * Converts native implementation code to Kotlin.

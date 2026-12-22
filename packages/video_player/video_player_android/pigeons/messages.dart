@@ -83,6 +83,11 @@ class CreationOptions {
   Map<String, String> httpHeaders;
   String? userAgent;
   int? backBufferDurationMs;
+
+  /// Optional trusted X.509 certificates (PEM or DER encoded) used to
+  /// validate HTTPS connections. Android only; when null, the platform's
+  /// default certificate validation applies.
+  List<Uint8List>? certificates;
 }
 
 class TexturePlayerIds {

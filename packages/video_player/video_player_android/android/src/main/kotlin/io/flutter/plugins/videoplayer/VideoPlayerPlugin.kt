@@ -167,7 +167,13 @@ class VideoPlayerPlugin
             PlatformVideoFormat.HLS -> VideoAsset.StreamingFormat.HTTP_LIVE
             null -> VideoAsset.StreamingFormat.UNKNOWN
           }
-      return VideoAsset.fromRemoteUrl(uri, streamingFormat, options.httpHeaders, options.userAgent)
+      // When trusted certificates are provided, loads go through a pinned
+      // OkHttp client carrying the settings-parity interceptor (see
+      // pinnedHttpClientWithSettings in SSLBuilder.kt); otherwise this stays
+      // null and the default data source path is used unchanged.
+      val httpClient = pinnedHttpClientWithSettings(options)
+      return VideoAsset.fromRemoteUrl(
+          uri, streamingFormat, options.httpHeaders, options.userAgent, httpClient)
     }
   }
 
